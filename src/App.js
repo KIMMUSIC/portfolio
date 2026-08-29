@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import './App.css';
+import useHashRoute from './hooks/useHashRoute';
+import ChessStatsPanel, { CHESS_STATS_LAB_HASH, isChessStatsLabHash } from './labs/chess-stats';
 
 /* ============================================
    SVG Icons
@@ -58,6 +60,14 @@ const ArrowRightIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <line x1="5" y1="12" x2="19" y2="12" />
     <polyline points="12 5 19 12 12 19" />
+  </svg>
+);
+
+const LabIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 3h6" />
+    <path d="M10 3v6.2L5.2 18.4A2 2 0 0 0 6.9 21h10.2a2 2 0 0 0 1.7-2.6L14 9.2V3" />
+    <path d="M8.5 14h7" />
   </svg>
 );
 
@@ -244,6 +254,10 @@ const projectsData = [
     links: {
       github: 'https://github.com/KIMMUSIC/chess-stats',
       demo: 'https://chess-stats-mu.vercel.app',
+    },
+    lab: {
+      hash: CHESS_STATS_LAB_HASH,
+      label: 'Open lab',
     },
   },
   {
@@ -444,22 +458,29 @@ function Projects() {
                   <span key={t}>{t}</span>
                 ))}
               </div>
-              <div className="project-links">
-                {project.links.github && (
-                  <a href={project.links.github} className="project-link" target="_blank" rel="noopener noreferrer">
-                    <GitHubIcon /> GitHub
+              <div className="project-footer">
+                {project.lab && (
+                  <a href={project.lab.hash} className="project-lab-btn">
+                    <LabIcon /> {project.lab.label}
                   </a>
                 )}
-                {project.links.demo && (
-                  <a href={project.links.demo} className="project-link" target="_blank" rel="noopener noreferrer">
-                    <ExternalLinkIcon /> Demo
-                  </a>
-                )}
-                {project.links.youtube && (
-                  <a href={project.links.youtube} className="project-link" target="_blank" rel="noopener noreferrer">
-                    <YouTubeIcon /> YouTube
-                  </a>
-                )}
+                <div className="project-links">
+                  {project.links.github && (
+                    <a href={project.links.github} className="project-link" target="_blank" rel="noopener noreferrer">
+                      <GitHubIcon /> GitHub
+                    </a>
+                  )}
+                  {project.links.demo && (
+                    <a href={project.links.demo} className="project-link" target="_blank" rel="noopener noreferrer">
+                      <ExternalLinkIcon /> Demo
+                    </a>
+                  )}
+                  {project.links.youtube && (
+                    <a href={project.links.youtube} className="project-link" target="_blank" rel="noopener noreferrer">
+                      <YouTubeIcon /> YouTube
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           ))}
@@ -545,7 +566,33 @@ function Footer() {
 /* ============================================
    App
    ============================================ */
+function dispatchHashChange() {
+  const event = typeof HashChangeEvent === 'function'
+    ? new HashChangeEvent('hashchange')
+    : new Event('hashchange');
+  window.dispatchEvent(event);
+}
+
+function closeChessLab() {
+  const { pathname, search } = window.location;
+  window.history.pushState('', document.title, `${pathname}${search}`);
+  dispatchHashChange();
+  window.requestAnimationFrame(() => {
+    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+  });
+}
+
 function App() {
+  const hash = useHashRoute();
+
+  if (isChessStatsLabHash(hash)) {
+    return (
+      <div className="app">
+        <ChessStatsPanel onClose={closeChessLab} />
+      </div>
+    );
+  }
+
   return (
     <div className="app">
       <Navbar />
